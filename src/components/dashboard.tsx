@@ -51,7 +51,7 @@ export default function Dashboard() {
       </header>
       <div className="container mx-auto p-4 grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
         <div className="lg:col-span-2">
-          <TargetArea addShot={addShot} shots={session.shots} />
+          <TargetArea addShot={addShot} shots={session.shots} breathingControl={breathingControl} />
         </div>
         <div className="space-y-6">
           <MetricsPanel session={session} breathingControl={breathingControl} resetSession={resetSession} />

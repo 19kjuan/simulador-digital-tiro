@@ -11,19 +11,15 @@ import { Target as TargetIcon, Timer, Zap } from 'lucide-react';
 interface TargetAreaProps {
   addShot: (shot: Omit<Shot, 'id' | 'timestamp'>) => void;
   shots: Shot[];
+  breathingControl: number;
 }
 
 type PracticeState = 'idle' | 'waiting' | 'ready' | 'cooldown';
 
-const Target: FC<SVGProps<SVGSVGElement> & { isVisible: boolean }> = ({ isVisible, className, ...props }) => (
+const Target: FC<SVGProps<SVGSVGElement>> = (props) => (
   <svg
     id="target-svg"
     viewBox="0 0 200 200"
-    className={cn(
-      'transition-opacity duration-150',
-      isVisible ? 'opacity-100' : 'opacity-0',
-      className
-    )}
     {...props}
   >
     <defs>
@@ -41,20 +37,65 @@ const Target: FC<SVGProps<SVGSVGElement> & { isVisible: boolean }> = ({ isVisibl
   </svg>
 );
 
-const TargetArea: FC<TargetAreaProps> = ({ addShot, shots }) => {
+const Crosshair: FC<{ position: { x: number; y: number } }> = ({ position }) => (
+    <div
+      className="absolute pointer-events-none transition-transform duration-100"
+      style={{
+        left: '50%',
+        top: '50%',
+        transform: `translate(-50%, -50%) translate(${position.x}px, ${position.y}px)`,
+      }}
+    >
+      <div className="w-8 h-px bg-red-500"></div>
+      <div className="w-px h-8 bg-red-500 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"></div>
+    </div>
+  );
+
+const TargetArea: FC<TargetAreaProps> = ({ addShot, shots, breathingControl }) => {
   const [practiceState, setPracticeState] = useState<PracticeState>('idle');
   const [stimulusTime, setStimulusTime] = useState<number>(0);
   const [lastReactionTime, setLastReactionTime] = useState<number | null>(null);
+  const [crosshairPos, setCrosshairPos] = useState({ x: 0, y: 0 });
   const targetRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<NodeJS.Timeout>();
+  const animationFrameRef = useRef<number>();
 
   useEffect(() => {
     return () => {
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-      }
+      if (timerRef.current) clearTimeout(timerRef.current);
+      if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
     };
   }, []);
+
+  useEffect(() => {
+    const updateSway = () => {
+        if (practiceState === 'ready' && targetRef.current) {
+            const rect = targetRef.current.getBoundingClientRect();
+            const swayMagnitude = (100 - breathingControl) / 100 * (rect.width * 0.05);
+            const time = performance.now();
+            const swayX = Math.sin(time / 700) * swayMagnitude;
+            const swayY = Math.cos(time / 900) * swayMagnitude;
+
+            setCrosshairPos(prev => ({
+                x: prev.x * 0.9 + swayX,
+                y: prev.y * 0.9 + swayY
+            }));
+        }
+        animationFrameRef.current = requestAnimationFrame(updateSway);
+    };
+
+    if (practiceState === 'ready') {
+        animationFrameRef.current = requestAnimationFrame(updateSway);
+    } else {
+        if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
+        setCrosshairPos({ x: 0, y: 0 });
+    }
+
+    return () => {
+        if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
+    };
+}, [practiceState, breathingControl]);
+
 
   const startPractice = () => {
     setPracticeState('waiting');
@@ -66,7 +107,7 @@ const TargetArea: FC<TargetAreaProps> = ({ addShot, shots }) => {
     }, waitTime);
   };
 
-  const handleShot = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handleShot = () => {
     if (practiceState !== 'ready' || !targetRef.current) return;
 
     const reactionTime = performance.now() - stimulusTime;
@@ -75,8 +116,8 @@ const TargetArea: FC<TargetAreaProps> = ({ addShot, shots }) => {
     const rect = targetRef.current.getBoundingClientRect();
     const targetRadius = rect.width / 2;
     
-    const x = e.clientX - rect.left - targetRadius;
-    const y = e.clientY - rect.top - targetRadius;
+    const x = crosshairPos.x;
+    const y = crosshairPos.y;
 
     const distanceFromCenter = Math.sqrt(x * x + y * y);
     const accuracy = Math.max(0, 100 * (1 - distanceFromCenter / targetRadius));
@@ -89,6 +130,11 @@ const TargetArea: FC<TargetAreaProps> = ({ addShot, shots }) => {
       accuracy,
     });
     
+    // Recoil
+    const recoilX = (Math.random() - 0.5) * 20;
+    const recoilY = -Math.random() * 40 - 10;
+    setCrosshairPos(prev => ({ x: prev.x + recoilX, y: prev.y + recoilY }));
+    
     setPracticeState('cooldown');
     timerRef.current = setTimeout(() => {
       setPracticeState('idle');
@@ -100,7 +146,12 @@ const TargetArea: FC<TargetAreaProps> = ({ addShot, shots }) => {
       case 'waiting':
         return <div className="text-center"><Timer className="mx-auto h-12 w-12 animate-pulse text-accent" /><p className="mt-4 text-lg">Get ready...</p></div>;
       case 'ready':
-        return <Target isVisible={true} />;
+        return (
+          <>
+            <Target />
+            <Crosshair position={crosshairPos} />
+          </>
+        );
       case 'cooldown':
         return <div className="text-center"><p className="text-2xl font-bold">{lastReactionTime?.toFixed(0)} ms</p><p className="text-muted-foreground">Reaction Time</p></div>;
       case 'idle':
@@ -115,14 +166,14 @@ const TargetArea: FC<TargetAreaProps> = ({ addShot, shots }) => {
         <div 
           ref={targetRef}
           onClick={handleShot}
-          className="relative aspect-square w-full max-w-[400px] lg:max-w-[500px] flex items-center justify-center cursor-crosshair rounded-full overflow-hidden"
+          className="relative aspect-square w-full max-w-[400px] lg:max-w-[500px] flex items-center justify-center cursor-none rounded-full overflow-hidden"
           style={{ 
             backgroundColor: practiceState === 'waiting' ? 'hsl(var(--background))' : 'transparent',
             transition: 'background-color 0.3s ease'
           }}
         >
           {renderStateContent()}
-          {practiceState !== 'ready' && practiceState !== 'waiting' && <Target isVisible={true} className="opacity-10 pointer-events-none" />}
+          {practiceState !== 'ready' && practiceState !== 'waiting' && <Target className="opacity-10 pointer-events-none" />}
           {practiceState !== 'ready' && shots.map((shot) => (
             <div
               key={shot.id}
