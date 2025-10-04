@@ -17,27 +17,21 @@ interface TargetAreaProps {
 type PracticeState = 'idle' | 'waiting' | 'ready' | 'cooldown';
 
 const Target: FC<SVGProps<SVGSVGElement>> = (props) => (
-  <svg
-    id="target-svg"
-    viewBox="0 0 200 200"
-    {...props}
-  >
-    <defs>
-      <radialGradient id="targetGradient">
-        <stop offset="0%" stopColor="hsl(var(--primary-foreground))" />
-        <stop offset="100%" stopColor="hsl(var(--primary))" />
-      </radialGradient>
-    </defs>
-    <circle cx="100" cy="100" r="100" fill="hsl(var(--muted))" />
-    <circle cx="100" cy="100" r="80" fill="hsl(var(--secondary))" />
-    <circle cx="100" cy="100" r="60" fill="hsl(var(--muted))" />
-    <circle cx="100" cy="100" r="40" fill="hsl(var(--secondary))" />
-    <circle cx="100" cy="100" r="20" fill="hsl(var(--accent))" />
-    <path d="M100 0 L 100 200 M 0 100 L 200 100" stroke="hsla(var(--muted-foreground), 0.3)" strokeWidth="1" />
+  <svg id="target-svg" viewBox="0 0 200 200" {...props}>
+    <circle cx="100" cy="100" r="100" fill="#FFFFFF" />
+    <circle cx="100" cy="100" r="80" fill="#000000" />
+    <circle cx="100" cy="100" r="60" fill="#0077C8" />
+    <circle cx="100" cy="100" r="40" fill="#EE334E" />
+    <circle cx="100" cy="100" r="20" fill="#FFC72C" />
+    <path
+      d="M100 0 L 100 200 M 0 100 L 200 100"
+      stroke="hsla(var(--muted-foreground), 0.1)"
+      strokeWidth="1"
+    />
   </svg>
 );
 
-const Crosshair: FC<{ position: { x: number; y: number } }> = ({ position }) => (
+const ArcherySight: FC<{ position: { x: number; y: number } }> = ({ position }) => (
     <div
       className="absolute pointer-events-none transition-transform duration-100"
       style={{
@@ -46,16 +40,16 @@ const Crosshair: FC<{ position: { x: number; y: number } }> = ({ position }) => 
         transform: `translate(-50%, -50%) translate(${position.x}px, ${position.y}px)`,
       }}
     >
-      <div className="w-8 h-px bg-red-500"></div>
-      <div className="w-px h-8 bg-red-500 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"></div>
+      <div className="w-2 h-2 bg-red-500 rounded-full border-2 border-white opacity-80"></div>
     </div>
   );
 
 const TargetArea: FC<TargetAreaProps> = ({ addShot, shots, breathingControl }) => {
   const [practiceState, setPracticeState] = useState<PracticeState>('idle');
   const [stimulusTime, setStimulusTime] = useState<number>(0);
-  const [lastReactionTime, setLastReactionTime] = useState<number | null>(null);
-  const [crosshairPos, setCrosshairPos] = useState({ x: 0, y: 0 });
+  const [holdStartTime, setHoldStartTime] = useState<number>(0);
+  const [lastHoldTime, setLastHoldTime] = useState<number | null>(null);
+  const [sightPos, setSightPos] = useState({ x: 0, y: 0 });
   const targetRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<NodeJS.Timeout>();
   const animationFrameRef = useRef<number>();
@@ -71,12 +65,15 @@ const TargetArea: FC<TargetAreaProps> = ({ addShot, shots, breathingControl }) =
     const updateSway = () => {
         if (practiceState === 'ready' && targetRef.current) {
             const rect = targetRef.current.getBoundingClientRect();
-            const swayMagnitude = (100 - breathingControl) / 100 * (rect.width * 0.05);
+            const holdDuration = (performance.now() - holdStartTime) / 1000; // in seconds
+            const fatigueFactor = 1 + holdDuration / 5; // sway increases the longer you hold
+            
+            const swayMagnitude = (100 - breathingControl) / 100 * (rect.width * 0.03) * fatigueFactor;
             const time = performance.now();
-            const swayX = Math.sin(time / 700) * swayMagnitude;
-            const swayY = Math.cos(time / 900) * swayMagnitude;
+            const swayX = Math.sin(time / 600) * swayMagnitude;
+            const swayY = Math.cos(time / 800) * swayMagnitude;
 
-            setCrosshairPos(prev => ({
+            setSightPos(prev => ({
                 x: prev.x * 0.9 + swayX,
                 y: prev.y * 0.9 + swayY
             }));
@@ -88,72 +85,78 @@ const TargetArea: FC<TargetAreaProps> = ({ addShot, shots, breathingControl }) =
         animationFrameRef.current = requestAnimationFrame(updateSway);
     } else {
         if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
-        setCrosshairPos({ x: 0, y: 0 });
+        setSightPos({ x: 0, y: 0 });
     }
 
     return () => {
         if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
     };
-}, [practiceState, breathingControl]);
+}, [practiceState, breathingControl, holdStartTime]);
 
 
   const startPractice = () => {
     setPracticeState('waiting');
-    setLastReactionTime(null);
-    const waitTime = Math.random() * 3000 + 1000; // 1-4 seconds
+    setLastHoldTime(null);
+    const waitTime = Math.random() * 2000 + 1000; // 1-3 seconds
     timerRef.current = setTimeout(() => {
       setPracticeState('ready');
       setStimulusTime(performance.now());
     }, waitTime);
   };
 
-  const handleShot = () => {
-    if (practiceState !== 'ready' || !targetRef.current) return;
+  const handleAim = (e: React.MouseEvent) => {
+    if (practiceState !== 'ready' || e.button !== 0) return;
+    setHoldStartTime(performance.now());
+  };
 
-    const reactionTime = performance.now() - stimulusTime;
-    setLastReactionTime(reactionTime);
+  const handleShot = () => {
+    if (practiceState !== 'ready' || !targetRef.current || holdStartTime === 0) return;
+
+    const holdTime = performance.now() - holdStartTime;
+    setLastHoldTime(holdTime);
 
     const rect = targetRef.current.getBoundingClientRect();
     const targetRadius = rect.width / 2;
     
-    const x = crosshairPos.x;
-    const y = crosshairPos.y;
+    const x = sightPos.x;
+    const y = sightPos.y;
 
     const distanceFromCenter = Math.sqrt(x * x + y * y);
     const accuracy = Math.max(0, 100 * (1 - distanceFromCenter / targetRadius));
 
+    // For archery, reaction time is less relevant, hold time is more important.
+    // We will repurpose the 'reactionTime' field to store hold time.
     addShot({
       x: x / targetRadius,
       y: y / targetRadius,
       distanceFromCenter,
-      reactionTime,
+      reactionTime: holdTime, 
       accuracy,
     });
     
-    // Recoil
-    const recoilX = (Math.random() - 0.5) * 20;
-    const recoilY = -Math.random() * 40 - 10;
-    setCrosshairPos(prev => ({ x: prev.x + recoilX, y: prev.y + recoilY }));
-    
+    setHoldStartTime(0);
     setPracticeState('cooldown');
     timerRef.current = setTimeout(() => {
       setPracticeState('idle');
-    }, 2000);
+    }, 1500);
   };
 
   const renderStateContent = () => {
     switch (practiceState) {
       case 'waiting':
-        return <div className="text-center"><Timer className="mx-auto h-12 w-12 animate-pulse text-accent" /><p className="mt-4 text-lg">Get ready...</p></div>;
+        return <div className="text-center"><Timer className="mx-auto h-12 w-12 animate-pulse text-accent" /><p className="mt-4 text-lg">Prepare to draw...</p></div>;
       case 'ready':
         return (
           <>
             <Target />
-            <Crosshair position={crosshairPos} />
+            <ArcherySight position={sightPos} />
+            <div className="absolute bottom-4 text-center text-white bg-black/50 px-2 py-1 rounded-md">
+                <p className="font-mono">Draw & Release to Shoot</p>
+            </div>
           </>
         );
       case 'cooldown':
-        return <div className="text-center"><p className="text-2xl font-bold">{lastReactionTime?.toFixed(0)} ms</p><p className="text-muted-foreground">Reaction Time</p></div>;
+        return <div className="text-center"><p className="text-2xl font-bold">{lastHoldTime?.toFixed(0)} ms</p><p className="text-muted-foreground">Hold Time</p></div>;
       case 'idle':
       default:
         return <div className="text-center"><TargetIcon className="mx-auto h-12 w-12 text-muted-foreground" /><p className="mt-4 text-lg">Click "Start" to begin</p></div>;
@@ -165,7 +168,9 @@ const TargetArea: FC<TargetAreaProps> = ({ addShot, shots, breathingControl }) =
       <CardContent className="p-4 flex-grow flex flex-col items-center justify-center gap-4">
         <div 
           ref={targetRef}
-          onClick={handleShot}
+          onMouseDown={handleAim}
+          onMouseUp={handleShot}
+          onMouseLeave={() => practiceState === 'ready' && setHoldStartTime(0)}
           className="relative aspect-square w-full max-w-[400px] lg:max-w-[500px] flex items-center justify-center cursor-none rounded-full overflow-hidden"
           style={{ 
             backgroundColor: practiceState === 'waiting' ? 'hsl(var(--background))' : 'transparent',
@@ -173,11 +178,10 @@ const TargetArea: FC<TargetAreaProps> = ({ addShot, shots, breathingControl }) =
           }}
         >
           {renderStateContent()}
-          {practiceState !== 'ready' && practiceState !== 'waiting' && <Target className="opacity-10 pointer-events-none" />}
           {practiceState !== 'ready' && shots.map((shot) => (
             <div
               key={shot.id}
-              className="absolute w-2 h-2 bg-red-500 rounded-full pointer-events-none -translate-x-1/2 -translate-y-1/2 opacity-50"
+              className="absolute w-2 h-2 bg-yellow-400 border border-black rounded-full pointer-events-none -translate-x-1/2 -translate-y-1/2 opacity-75"
               style={{
                 left: `calc(50% + ${shot.x * 50}%)`,
                 top: `calc(50% + ${shot.y * 50}%)`,

@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Trash2, Gauge, Clock, HeartPulse, Crosshair } from 'lucide-react';
+import { Trash2, Gauge, Clock, HeartPulse, Target } from 'lucide-react';
 
 interface MetricsPanelProps {
   session: Session;
@@ -31,7 +31,7 @@ const MetricsPanel: FC<MetricsPanelProps> = ({ session, breathingControl, resetS
   const { shots } = session;
 
   const avgAccuracy = shots.length > 0 ? shots.reduce((acc, shot) => acc + shot.accuracy, 0) / shots.length : 0;
-  const avgReactionTime = shots.length > 0 ? shots.reduce((acc, shot) => acc + shot.reactionTime, 0) / shots.length : 0;
+  const avgHoldTime = shots.length > 0 ? shots.reduce((acc, shot) => acc + shot.reactionTime, 0) / shots.length : 0;
 
   return (
     <div className="space-y-4 h-full flex flex-col">
@@ -40,10 +40,10 @@ const MetricsPanel: FC<MetricsPanelProps> = ({ session, breathingControl, resetS
           <CardTitle>Live Metrics</CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-2 gap-4">
-          <StatCard icon={<Crosshair className="h-4 w-4 text-muted-foreground" />} title="Shots" value={String(shots.length)} />
+          <StatCard icon={<Target className="h-4 w-4 text-muted-foreground" />} title="Arrows" value={String(shots.length)} />
           <StatCard icon={<HeartPulse className="h-4 w-4 text-muted-foreground" />} title="Breathing" value={breathingControl.toFixed(1)} unit="Control Score" />
           <StatCard icon={<Gauge className="h-4 w-4 text-muted-foreground" />} title="Avg. Accuracy" value={avgAccuracy.toFixed(1)} unit="%" />
-          <StatCard icon={<Clock className="h-4 w-4 text-muted-foreground" />} title="Avg. Reaction" value={avgReactionTime.toFixed(0)} unit="ms" />
+          <StatCard icon={<Clock className="h-4 w-4 text-muted-foreground" />} title="Avg. Hold Time" value={avgHoldTime.toFixed(0)} unit="ms" />
         </CardContent>
       </Card>
       
@@ -62,7 +62,7 @@ const MetricsPanel: FC<MetricsPanelProps> = ({ session, breathingControl, resetS
                 <TableRow>
                   <TableHead className="w-[50px]">#</TableHead>
                   <TableHead>Accuracy</TableHead>
-                  <TableHead className="text-right">Reaction</TableHead>
+                  <TableHead className="text-right">Hold Time</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
