@@ -7,16 +7,18 @@ export const useBreathingSimulation = () => {
 
   useEffect(() => {
     const interval = setInterval(() => {
-      const time = Date.now() / 4000; // Slower, more natural oscillation
+      const time = Date.now() / 4000; // Oscilación más lenta y natural
+      // Combinación de varias ondas sinusoidales para una fluctuación más aleatoria
       const shortTermFluctuation = (Math.sin(time) + Math.sin(time * 2.1) + Math.sin(time * 3.3)) / 3;
-      const longTermDrift = (Math.cos(time / 5) + 1) / 2; // Drifts over a longer period
+      // Una onda de largo plazo para simular cambios lentos en la estabilidad
+      const longTermDrift = (Math.cos(time / 5) + 1) / 2; 
       
-      const combinedFluctuation = (shortTermFluctuation * 0.6 + longTermDrift * 0.4);
+      const combinedFluctuation = (shortTermFluctuation * 0.7 + longTermDrift * 0.3);
 
-      // Map to a score between 70-100. Lower base, more fluctuation
-      const score = 70 + combinedFluctuation * 30; 
+      // Mapea el valor a una puntuación entre 65 y 100.
+      const score = 65 + combinedFluctuation * 35; 
       setBreathingControl(score);
-    }, 50); // Update more frequently for smoother sway
+    }, 50); // Se actualiza con frecuencia para un movimiento suave
 
     return () => clearInterval(interval);
   }, []);
