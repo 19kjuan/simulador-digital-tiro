@@ -11,17 +11,17 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const ShootingPerformanceInputSchema = z.object({
-  shotAccuracy: z.number().describe('The accuracy of the shots, represented as a percentage.'),
-  reactionTime: z.number().describe('For firearms, the average reaction time in milliseconds. For archery, this represents the average hold time.'),
-  breathingControl: z.number().describe('A score representing the stability of breathing during shooting, higher is better.'),
-  shotPlacementHeatmap: z.string().describe('A data URI containing the heatmap of shot placements on the target. Expected format: \'data:<mimetype>;base64,<encoded_data>\'.'),
-  sessionNotes: z.string().optional().describe('Any notes the user took during the session.'),
+  shotAccuracy: z.number().describe('La precisión de los disparos, representada como un porcentaje.'),
+  reactionTime: z.number().describe('Para armas de fuego, el tiempo de reacción promedio en milisegundos. Para tiro con arco, esto representa el tiempo promedio de mantenimiento.'),
+  breathingControl: z.number().describe('Una puntuación que representa la estabilidad de la respiración durante el disparo, donde más alto es mejor.'),
+  shotPlacementHeatmap: z.string().describe('Un URI de datos que contiene el mapa de calor de las ubicaciones de los disparos en el objetivo. Formato esperado: \'data:<mimetype>;base64,<encoded_data>\'.'),
+  sessionNotes: z.string().optional().describe('Cualquier nota que el usuario haya tomado durante la sesión.'),
 });
 export type ShootingPerformanceInput = z.infer<typeof ShootingPerformanceInputSchema>;
 
 const ShootingPerformanceOutputSchema = z.object({
-  analysisSummary: z.string().describe('A summary of the shooting performance analysis.'),
-  recommendations: z.array(z.string()).describe('A list of personalized recommendations for improvement.'),
+  analysisSummary: z.string().describe('Un resumen del análisis de rendimiento de tiro.'),
+  recommendations: z.array(z.string()).describe('Una lista de recomendaciones personalizadas para mejorar.'),
 });
 export type ShootingPerformanceOutput = z.infer<typeof ShootingPerformanceOutputSchema>;
 
@@ -33,24 +33,25 @@ const performanceAnalysisPrompt = ai.definePrompt({
   name: 'performanceAnalysisPrompt',
   input: {schema: ShootingPerformanceInputSchema},
   output: {schema: ShootingPerformanceOutputSchema},
-  prompt: `You are an expert shooting coach, providing personalized recommendations for firearms and archery. The user is using a simulator.
+  prompt: `Eres un entrenador de tiro experto, que ofrece recomendaciones personalizadas para armas de fuego y tiro con arco. El usuario está usando un simulador.
 
-  Analyze the following performance data. Note that for archery, "reactionTime" is actually "holdTime".
+  Analiza los siguientes datos de rendimiento. Ten en cuenta que para el tiro con arco, "reactionTime" es en realidad "holdTime" (tiempo de mantenimiento).
 
-  Shot Accuracy: {{shotAccuracy}}%
-  Reaction/Hold Time: {{reactionTime}}ms
-  Breathing Control: {{breathingControl}}
-  Shot Placement Heatmap: {{media url=shotPlacementHeatmap}}
-  Session Notes: {{sessionNotes}}
+  Precisión de Disparo: {{shotAccuracy}}%
+  Tiempo de Reacción/Mantenimiento: {{reactionTime}}ms
+  Control de la Respiración: {{breathingControl}}
+  Mapa de Calor de Colocación de Disparos: {{media url=shotPlacementHeatmap}}
+  Notas de la Sesión: {{sessionNotes}}
 
-  Provide a summary of the analysis and a list of personalized recommendations for improvement.
-  Based on the context (like notes or hold time), determine if the user is practicing archery or firearm shooting and tailor your advice.
-  A long hold time (e.g., > 1000ms) usually implies archery.
-  Format the recommendations as a bulleted list.
-  Be concise and specific.
-  The summary should highlight strengths and weaknesses.
-  The recommendations should be actionable.
-  Always be positive and encouraging.
+  Proporciona un resumen del análisis y una lista de recomendaciones personalizadas para mejorar.
+  Basándote en el contexto (como notas o tiempo de mantenimiento), determina si el usuario está practicando tiro con arco o con arma de fuego y adapta tus consejos.
+  Un tiempo de mantenimiento largo (p. ej., > 1000 ms) generalmente implica tiro con arco.
+  Formatea las recomendaciones como una lista con viñetas.
+  Sé conciso y específico.
+  El resumen debe destacar las fortalezas y debilidades.
+  Las recomendaciones deben ser accionables.
+  Sé siempre positivo y alentador.
+  Responde siempre en español.
 `,
 });
 

@@ -46,7 +46,7 @@ export default function Dashboard() {
       <header className="p-4 border-b">
         <div className="container mx-auto flex items-center gap-2">
             <Target className="text-primary" />
-            <h1 className="text-2xl font-bold">TargetPro Digital Range</h1>
+            <h1 className="text-2xl font-bold">Polígono de Tiro Digital TargetPro</h1>
         </div>
       </header>
       <div className="container mx-auto p-4 grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">

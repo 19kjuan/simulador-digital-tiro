@@ -8,6 +8,6 @@ export async function getPerformanceAnalysis(input: ShootingPerformanceInput) {
     return { success: true, data: result };
   } catch (error) {
     console.error("Error getting performance analysis:", error);
-    return { success: false, error: "Failed to get analysis. Please try again." };
+    return { success: false, error: "No se pudo obtener el análisis. Por favor, inténtalo de nuevo." };
   }
 }

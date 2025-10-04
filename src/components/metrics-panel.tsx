@@ -37,22 +37,22 @@ const MetricsPanel: FC<MetricsPanelProps> = ({ session, breathingControl, resetS
     <div className="space-y-4 h-full flex flex-col">
       <Card>
         <CardHeader>
-          <CardTitle>Live Metrics</CardTitle>
+          <CardTitle>Métricas en Vivo</CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-2 gap-4">
-          <StatCard icon={<Target className="h-4 w-4 text-muted-foreground" />} title="Arrows" value={String(shots.length)} />
-          <StatCard icon={<HeartPulse className="h-4 w-4 text-muted-foreground" />} title="Breathing" value={breathingControl.toFixed(1)} unit="Control Score" />
-          <StatCard icon={<Gauge className="h-4 w-4 text-muted-foreground" />} title="Avg. Accuracy" value={avgAccuracy.toFixed(1)} unit="%" />
-          <StatCard icon={<Clock className="h-4 w-4 text-muted-foreground" />} title="Avg. Hold Time" value={avgHoldTime.toFixed(0)} unit="ms" />
+          <StatCard icon={<Target className="h-4 w-4 text-muted-foreground" />} title="Flechas" value={String(shots.length)} />
+          <StatCard icon={<HeartPulse className="h-4 w-4 text-muted-foreground" />} title="Respiración" value={breathingControl.toFixed(1)} unit="Puntuación" />
+          <StatCard icon={<Gauge className="h-4 w-4 text-muted-foreground" />} title="Precisión Prom." value={avgAccuracy.toFixed(1)} unit="%" />
+          <StatCard icon={<Clock className="h-4 w-4 text-muted-foreground" />} title="Mant. Prom." value={avgHoldTime.toFixed(0)} unit="ms" />
         </CardContent>
       </Card>
       
       <Card className="flex-grow flex flex-col">
         <CardHeader className="flex-row items-center justify-between">
-          <CardTitle>Shot History</CardTitle>
+          <CardTitle>Historial de Tiros</CardTitle>
           <Button variant="ghost" size="icon" onClick={resetSession}>
             <Trash2 className="h-4 w-4" />
-            <span className="sr-only">Reset Session</span>
+            <span className="sr-only">Reiniciar Sesión</span>
           </Button>
         </CardHeader>
         <CardContent className="flex-grow relative">
@@ -61,8 +61,8 @@ const MetricsPanel: FC<MetricsPanelProps> = ({ session, breathingControl, resetS
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-[50px]">#</TableHead>
-                  <TableHead>Accuracy</TableHead>
-                  <TableHead className="text-right">Hold Time</TableHead>
+                  <TableHead>Precisión</TableHead>
+                  <TableHead className="text-right">Mant.</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -76,7 +76,7 @@ const MetricsPanel: FC<MetricsPanelProps> = ({ session, breathingControl, resetS
                   )).reverse()
                 ) : (
                   <TableRow>
-                    <TableCell colSpan={3} className="h-24 text-center">No shots yet.</TableCell>
+                    <TableCell colSpan={3} className="h-24 text-center">Aún no hay disparos.</TableCell>
                   </TableRow>
                 )}
               </TableBody>

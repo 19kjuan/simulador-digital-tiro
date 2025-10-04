@@ -24,8 +24,8 @@ const AnalysisPanel: React.FC<AnalysisPanelProps> = ({ session, breathingControl
   const handleAnalysis = () => {
     if (session.shots.length === 0) {
       toast({
-        title: 'Not Enough Data',
-        description: 'Fire at least one shot to get a performance analysis.',
+        title: 'Datos Insuficientes',
+        description: 'Realiza al menos un disparo para obtener un análisis de rendimiento.',
         variant: 'destructive',
       });
       return;
@@ -35,7 +35,7 @@ const AnalysisPanel: React.FC<AnalysisPanelProps> = ({ session, breathingControl
       setAnalysis(null);
       const heatmap = await generateHeatmapDataUrl();
       if (!heatmap) {
-        toast({ title: 'Error', description: 'Could not generate heatmap.', variant: 'destructive' });
+        toast({ title: 'Error', description: 'No se pudo generar el mapa de calor.', variant: 'destructive' });
         return;
       }
       
@@ -53,7 +53,7 @@ const AnalysisPanel: React.FC<AnalysisPanelProps> = ({ session, breathingControl
       if (result.success && result.data) {
         setAnalysis(result.data);
       } else {
-        toast({ title: 'Analysis Failed', description: result.error, variant: 'destructive' });
+        toast({ title: 'Análisis Fallido', description: result.error, variant: 'destructive' });
       }
     });
   };
@@ -96,12 +96,12 @@ const AnalysisPanel: React.FC<AnalysisPanelProps> = ({ session, breathingControl
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Performance Analysis</CardTitle>
-        <CardDescription>Get AI-powered feedback on your session.</CardDescription>
+        <CardTitle>Análisis de Rendimiento</CardTitle>
+        <CardDescription>Obtén feedback de la IA sobre tu sesión.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <Textarea
-          placeholder="Add any notes about your session..."
+          placeholder="Añade notas sobre tu sesión..."
           value={session.notes}
           onChange={(e) => updateNotes(e.target.value)}
           className="min-h-[80px]"
@@ -112,16 +112,16 @@ const AnalysisPanel: React.FC<AnalysisPanelProps> = ({ session, breathingControl
           ) : (
             <BrainCircuit className="mr-2 h-4 w-4" />
           )}
-          Analyze Performance
+          Analizar Rendimiento
         </Button>
         {analysis && (
           <div className="space-y-4 pt-4 border-t">
             <div>
-              <h4 className="font-semibold mb-2">Analysis Summary</h4>
+              <h4 className="font-semibold mb-2">Resumen del Análisis</h4>
               <p className="text-sm text-muted-foreground">{analysis.analysisSummary}</p>
             </div>
             <div>
-              <h4 className="font-semibold mb-2">Recommendations</h4>
+              <h4 className="font-semibold mb-2">Recomendaciones</h4>
               <ul className="list-disc pl-5 text-sm text-muted-foreground space-y-1">
                 {analysis.recommendations.map((rec, i) => <li key={i}>{rec}</li>)}
               </ul>

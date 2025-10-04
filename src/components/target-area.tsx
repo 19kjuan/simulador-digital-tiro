@@ -144,22 +144,22 @@ const TargetArea: FC<TargetAreaProps> = ({ addShot, shots, breathingControl }) =
   const renderStateContent = () => {
     switch (practiceState) {
       case 'waiting':
-        return <div className="text-center"><Timer className="mx-auto h-12 w-12 animate-pulse text-accent" /><p className="mt-4 text-lg">Prepare to draw...</p></div>;
+        return <div className="text-center"><Timer className="mx-auto h-12 w-12 animate-pulse text-accent" /><p className="mt-4 text-lg">Prepárate para apuntar...</p></div>;
       case 'ready':
         return (
           <>
             <Target />
             <ArcherySight position={sightPos} />
             <div className="absolute bottom-4 text-center text-white bg-black/50 px-2 py-1 rounded-md">
-                <p className="font-mono">Draw & Release to Shoot</p>
+                <p className="font-mono">Mantén presionado y suelta para disparar</p>
             </div>
           </>
         );
       case 'cooldown':
-        return <div className="text-center"><p className="text-2xl font-bold">{lastHoldTime?.toFixed(0)} ms</p><p className="text-muted-foreground">Hold Time</p></div>;
+        return <div className="text-center"><p className="text-2xl font-bold">{lastHoldTime?.toFixed(0)} ms</p><p className="text-muted-foreground">Tiempo de Mantenimiento</p></div>;
       case 'idle':
       default:
-        return <div className="text-center"><TargetIcon className="mx-auto h-12 w-12 text-muted-foreground" /><p className="mt-4 text-lg">Click "Start" to begin</p></div>;
+        return <div className="text-center"><TargetIcon className="mx-auto h-12 w-12 text-muted-foreground" /><p className="mt-4 text-lg">Haz clic en "Empezar" para comenzar</p></div>;
     }
   }
 
@@ -190,7 +190,7 @@ const TargetArea: FC<TargetAreaProps> = ({ addShot, shots, breathingControl }) =
           ))}
         </div>
         <Button onClick={startPractice} disabled={practiceState === 'waiting' || practiceState === 'ready'} size="lg">
-          <Zap className="mr-2 h-4 w-4" /> Start
+          <Zap className="mr-2 h-4 w-4" /> Empezar
         </Button>
       </CardContent>
     </Card>
